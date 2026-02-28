@@ -48,6 +48,7 @@ class WorkerConnection:
             except (
                 websockets.ConnectionClosed,
                 websockets.InvalidURI,
+                websockets.InvalidStatus,
                 OSError,
             ) as e:
                 logger.warning("Connection lost: %s", e)
