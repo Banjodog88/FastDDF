@@ -65,6 +65,11 @@ export default function SearchPage() {
       case "search_complete":
         setStatus("completed");
         setDurationMs(msg.duration_ms);
+        // Ensure progress shows 100% on completion
+        setTotalFiles((total) => {
+          setFilesSearched(total);
+          return total;
+        });
         break;
 
       case "worker_failed":

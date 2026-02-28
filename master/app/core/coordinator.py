@@ -298,6 +298,15 @@ class SearchCoordinator:
 
     # --- Incoming worker messages ---
 
+    def _compute_files_searched(self, search: SearchState) -> int:
+        """Compute live files-searched count from workers assigned to this search."""
+        total = 0
+        for worker_id in search.assignment_map:
+            worker = self._workers.get(worker_id)
+            if worker is not None:
+                total += worker.files_processed
+        return total
+
     async def handle_heartbeat(
         self, worker_id: str, status: WorkerStatus, files_processed: int
     ) -> None:
@@ -308,6 +317,19 @@ class SearchCoordinator:
         worker.files_processed = files_processed
         if worker.status != WorkerStatus.dead:
             worker.status = status
+
+        # Broadcast progress on heartbeat if a search is active
+        if self._active_search_id:
+            search = self._searches.get(self._active_search_id)
+            if search and search.status == SearchStatus.searching:
+                await self._broadcast_to_dashboards(
+                    DashboardProgress(
+                        search_id=search.search_id,
+                        files_searched=self._compute_files_searched(search),
+                        total_files=len(search.all_files),
+                        results_found=len(search.results),
+                    ).model_dump_json()
+                )
 
     async def handle_worker_result(
         self, worker_id: str, search_id: str, result: SearchResult
@@ -332,11 +354,11 @@ class SearchCoordinator:
             ).model_dump_json()
         )
 
-        # Broadcast progress
+        # Broadcast progress using live worker counts
         await self._broadcast_to_dashboards(
             DashboardProgress(
                 search_id=search_id,
-                files_searched=search.files_searched,
+                files_searched=self._compute_files_searched(search),
                 total_files=len(search.all_files),
                 results_found=len(search.results),
             ).model_dump_json()
