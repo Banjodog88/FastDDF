@@ -1,13 +1,21 @@
-# docker-compose.yml
 services:
   master:
     build: ./master
     ports:
       - "8000:8000"
     volumes:
-      - /mnt/shared:/mnt/shared:ro
+      - shared-data:/mnt/shared:ro
     environment:
       - LOG_LEVEL=INFO
+
+  worker:
+    build: ./worker
+    environment:
+      - MASTER_URL=ws://master:8000
+    volumes:
+      - shared-data:/mnt/shared:ro
+    depends_on:
+      - master
 
   dashboard:
     build: ./dashboard
@@ -15,3 +23,6 @@ services:
       - "3000:3000"
     depends_on:
       - master
+
+volumes:
+  shared-data:
