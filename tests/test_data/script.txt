@@ -1,0 +1,5 @@
+Scene 1: The library
+DETECTIVE: We need to find the missing artifact.
+ASSISTANT: I checked the vault already.
+DETECTIVE: What about the bomb shelter downstairs?
+ASSISTANT: Good thinking, let me grab a flashlight.

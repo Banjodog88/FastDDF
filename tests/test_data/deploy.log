@@ -1,0 +1,6 @@
+Deploying version 3.2.1...
+Step 1: Building artifacts... OK
+Step 2: Running tests... OK
+Step 3: Uploading to staging... OK
+Step 4: Smoke test passed
+Step 5: Production cutover complete

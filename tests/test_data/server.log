@@ -1,0 +1,6 @@
+2024-01-15 08:00:01 INFO  Server starting on port 8080
+2024-01-15 08:00:02 INFO  Database connection established
+2024-01-15 08:00:03 WARN  Cache miss rate high
+2024-01-15 08:01:15 ERROR bomb detected in payload validation
+2024-01-15 08:01:16 INFO  Request processed successfully
+2024-01-15 08:02:00 INFO  Health check passed

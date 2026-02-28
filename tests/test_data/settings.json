@@ -1,0 +1,7 @@
+{
+  "theme": "dark",
+  "language": "en",
+  "notifications": true,
+  "auto_save": true,
+  "max_retries": 3
+}

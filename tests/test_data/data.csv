@@ -1,0 +1,6 @@
+id,name,category,status
+1,alpha,weapon,active
+2,beta,tool,inactive
+3,gamma,bomb,active
+4,delta,shield,active
+5,epsilon,bomb,inactive

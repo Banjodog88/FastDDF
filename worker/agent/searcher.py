@@ -3,6 +3,7 @@ import asyncio
 import logging
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.extractors import fallback, office, pdf, text
@@ -11,18 +12,44 @@ logger = logging.getLogger(__name__)
 
 _executor = ThreadPoolExecutor(max_workers=8)
 
-# MIME type detection — try python-magic, fall back to extension-based
-try:
-    import magic
+# MIME type detection — try python-magic, fall back to extension-based.
+# python-magic requires libmagic, which may segfault on import on Windows
+# if the native DLL is missing. Guard with a subprocess probe.
+_use_magic = False
 
-    def _detect_mime(file_path: str) -> str:
-        return magic.from_file(file_path, mime=True)
 
-except ImportError:
+def _probe_magic() -> bool:
+    """Check if python-magic is usable without risking a segfault."""
+    import subprocess
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", "import magic; magic.from_buffer(b'x', mime=True)"],
+            capture_output=True,
+            timeout=5,
+        )
+        return result.returncode == 0
+    except Exception:
+        return False
+
+
+if _probe_magic():
+    try:
+        import magic
+        _use_magic = True
+    except Exception:
+        pass
+
+if not _use_magic:
     logger.info("python-magic not available, using extension-based detection")
 
-    def _detect_mime(file_path: str) -> str:
-        return _mime_from_extension(file_path)
+
+def _detect_mime(file_path: str) -> str:
+    if _use_magic:
+        try:
+            return magic.from_file(file_path, mime=True)
+        except Exception:
+            return _mime_from_extension(file_path)
+    return _mime_from_extension(file_path)
 
 
 # Extension → category mapping

@@ -32,7 +32,7 @@ async def get_search_results(search_id: str):
 
 @router.delete("/{search_id}")
 async def cancel_search(search_id: str):
-    cancelled = await coordinator.cancel_search(search_id)
-    if not cancelled:
-        raise HTTPException(status_code=404, detail="Search not found or not active")
-    return {"status": "cancelled"}
+    result = await coordinator.cancel_search(search_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Search not found")
+    return {"status": result}

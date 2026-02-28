@@ -369,13 +369,14 @@ class SearchCoordinator:
 
     # --- Search control ---
 
-    async def cancel_search(self, search_id: str) -> bool:
+    async def cancel_search(self, search_id: str) -> str | None:
+        """Cancel a search. Returns None if not found, or the final status string."""
         search = self._searches.get(search_id)
         if search is None:
-            return False
+            return None
 
         if search.status not in (SearchStatus.crawling, SearchStatus.searching):
-            return False
+            return search.status.value
 
         search.status = SearchStatus.cancelled
 
@@ -393,7 +394,7 @@ class SearchCoordinator:
             self._active_search_id = None
 
         logger.info("Search %s cancelled", search_id)
-        return True
+        return "cancelled"
 
     def get_search(self, search_id: str) -> SearchResponse | None:
         search = self._searches.get(search_id)
