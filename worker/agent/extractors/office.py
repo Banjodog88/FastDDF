@@ -20,7 +20,11 @@ def extract_lines(file_path: str) -> list[str]:
 def _extract_docx(file_path: str) -> list[str]:
     import docx
 
-    doc = docx.Document(file_path)
+    try:
+        doc = docx.Document(file_path)
+    except Exception as e:
+        raise ValueError(f"Cannot read Word document {file_path}: {e}") from e
+
     lines: list[str] = []
     for para in doc.paragraphs:
         text = para.text
@@ -32,15 +36,21 @@ def _extract_docx(file_path: str) -> list[str]:
 def _extract_xlsx(file_path: str) -> list[str]:
     import openpyxl
 
-    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+    try:
+        wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+    except Exception as e:
+        raise ValueError(f"Cannot read Excel file {file_path}: {e}") from e
+
     lines: list[str] = []
 
-    for sheet in wb.worksheets:
-        for row in sheet.iter_rows(values_only=True):
-            cells = [str(c) if c is not None else "" for c in row]
-            line = "\t".join(cells)
-            if line.strip():
-                lines.append(line)
+    try:
+        for sheet in wb.worksheets:
+            for row in sheet.iter_rows(values_only=True):
+                cells = [str(c) if c is not None else "" for c in row]
+                line = "\t".join(cells)
+                if line.strip():
+                    lines.append(line)
+    finally:
+        wb.close()
 
-    wb.close()
     return lines

@@ -224,6 +224,13 @@ class SearchCoordinator:
                 search.status = SearchStatus.failed
                 self._active_search_id = None
                 logger.error("Search %s: no workers available", search_id)
+                await self._broadcast_to_dashboards(
+                    DashboardSearchComplete(
+                        search_id=search_id,
+                        total_results=0,
+                        duration_ms=0,
+                    ).model_dump_json()
+                )
                 return
 
             # Phase 3: Partition and dispatch
@@ -234,7 +241,10 @@ class SearchCoordinator:
             search.assignment_map = assignment
 
             for worker_id, assigned_files in assignment.items():
-                worker = self._workers[worker_id]
+                worker = self._workers.get(worker_id)
+                if worker is None:
+                    logger.warning("Worker %s disappeared before dispatch", worker_id)
+                    continue
                 worker.assigned_files = assigned_files
                 worker.completed_files.clear()
                 worker.files_processed = 0
@@ -267,6 +277,13 @@ class SearchCoordinator:
             logger.exception("Search %s: unexpected error during setup", search_id)
             search.status = SearchStatus.failed
             self._active_search_id = None
+            await self._broadcast_to_dashboards(
+                DashboardSearchComplete(
+                    search_id=search_id,
+                    total_results=0,
+                    duration_ms=0,
+                ).model_dump_json()
+            )
 
     def _partition_files(
         self, files: list[str], worker_ids: list[str]
@@ -475,7 +492,9 @@ class SearchCoordinator:
         for surv_id, files in reassignment.items():
             if not files:
                 continue
-            surv = self._workers[surv_id]
+            surv = self._workers.get(surv_id)
+            if surv is None:
+                continue
             surv.assigned_files.extend(files)
             search.assignment_map.setdefault(surv_id, []).extend(files)
             surv.status = WorkerStatus.searching

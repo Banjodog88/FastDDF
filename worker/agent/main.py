@@ -48,7 +48,13 @@ def main() -> None:
     try:
         asyncio.run(run())
     except KeyboardInterrupt:
-        logging.info("Worker shutting down")
+        # On Windows, Ctrl+C raises KeyboardInterrupt instead of SIGINT.
+        # Ensure graceful shutdown by running stop in a fresh loop.
+        logging.info("Worker shutting down (KeyboardInterrupt)")
+        try:
+            asyncio.run(worker.stop())
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

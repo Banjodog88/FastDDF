@@ -105,7 +105,10 @@ def _build_matcher(query: str, mode: str, case_sensitive: bool):
     """Build a match function based on mode and case sensitivity."""
     if mode == "regex":
         flags = 0 if case_sensitive else re.IGNORECASE
-        pattern = re.compile(query, flags)
+        try:
+            pattern = re.compile(query, flags)
+        except re.error as e:
+            raise ValueError(f"Invalid regex pattern {query!r}: {e}") from e
         return pattern.search
     else:
         # Exact (substring) matching
