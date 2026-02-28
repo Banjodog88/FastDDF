@@ -12,7 +12,7 @@ def main() -> None:
     parser.add_argument(
         "--master",
         default="ws://localhost:8000",
-        help="Master server WebSocket URL (default: ws://localhost:8000)",
+        help="Master server base URL, e.g. ws://localhost:8000 (default: ws://localhost:8000)",
     )
     parser.add_argument(
         "--name",

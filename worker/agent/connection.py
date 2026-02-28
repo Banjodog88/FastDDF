@@ -24,7 +24,7 @@ class WorkerConnection:
         worker_id: str | None = None,
         hostname: str | None = None,
     ):
-        self.master_url = master_url
+        self.master_url = master_url.rstrip("/")
         self.worker_id = worker_id or str(uuid.uuid4())
         self.hostname = hostname or socket.gethostname()
 
