@@ -21,16 +21,21 @@ export default function SearchForm({ onSearch, disabled }: Props) {
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [includeFilenames, setIncludeFilenames] = useState(false);
   const [extensions, setExtensions] = useState("");
+  const [allTypes, setAllTypes] = useState(true);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!path.trim() || !query.trim()) return;
 
-    const exts = extensions
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((s) => (s.startsWith(".") ? s : `.${s}`));
+    let fileExtensions: string[] | null = null;
+    if (!allTypes) {
+      const exts = extensions
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => (s.startsWith(".") ? s : `.${s}`));
+      fileExtensions = exts.length > 0 ? exts : null;
+    }
 
     onSearch({
       path: path.trim(),
@@ -38,7 +43,7 @@ export default function SearchForm({ onSearch, disabled }: Props) {
       mode,
       case_sensitive: caseSensitive,
       include_filenames: includeFilenames,
-      file_extensions: exts.length > 0 ? exts : null,
+      file_extensions: fileExtensions,
     });
   }
 
@@ -102,16 +107,28 @@ export default function SearchForm({ onSearch, disabled }: Props) {
           Include filenames
         </label>
 
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-gray-400">Extensions:</label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-300">
           <input
-            type="text"
-            value={extensions}
-            onChange={(e) => setExtensions(e.target.value)}
-            placeholder=".py, .js, .txt"
-            className="w-40 rounded-lg border border-gray-700 bg-gray-900 px-2 py-1 text-sm text-gray-100 placeholder-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            type="checkbox"
+            checked={allTypes}
+            onChange={(e) => setAllTypes(e.target.checked)}
+            className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500"
           />
-        </div>
+          All document types
+        </label>
+
+        {!allTypes && (
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-gray-400">Extensions:</label>
+            <input
+              type="text"
+              value={extensions}
+              onChange={(e) => setExtensions(e.target.value)}
+              placeholder=".py, .js, .txt"
+              className="w-40 rounded-lg border border-gray-700 bg-gray-900 px-2 py-1 text-sm text-gray-100 placeholder-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+        )}
       </div>
 
       <button
