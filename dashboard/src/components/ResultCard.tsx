@@ -1,0 +1,1 @@
+// Result card component

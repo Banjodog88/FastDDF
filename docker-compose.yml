@@ -1,0 +1,17 @@
+# docker-compose.yml
+services:
+  master:
+    build: ./master
+    ports:
+      - "8000:8000"
+    volumes:
+      - /mnt/shared:/mnt/shared:ro
+    environment:
+      - LOG_LEVEL=INFO
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
+    depends_on:
+      - master

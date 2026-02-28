@@ -1,0 +1,6 @@
+websockets
+pdfplumber
+python-docx
+openpyxl
+chardet
+python-magic
